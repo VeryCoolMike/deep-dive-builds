@@ -76,6 +76,9 @@ nav .btn{min-height:44px;padding:8px 16px}
 .step img{aspect-ratio:16/9;width:100%;object-fit:cover;border:1px solid var(--line);margin-bottom:12px}
 .step h3{font-size:22px;color:var(--amb);margin-bottom:6px}
 .step p{font-size:16px;color:var(--ink)}
+.steps.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px}
+@media(max-width:900px){.steps.three{grid-template-columns:minmax(0,1fr)}}
+.ver{font-family:"VT323",monospace;font-size:20px;letter-spacing:.04em}
 
 /* the deep */
 .deep{background:var(--bg2);border-block:1px solid var(--line)}
@@ -148,6 +151,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="links">
       <a href="#shift">The shift</a>
       <a href="#deep">The deep</a>
+      <a href="#workings">The workings</a>
       <a href="#incidents">Incidents</a>
       <a href="#crew">Crew</a>
       <a href="#pictures">Pictures</a>
@@ -228,7 +232,32 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band" id="incidents">
+<section class="band" id="workings">
+  <div class="wrap">
+    <h2>The old workings</h2>
+    <p class="lede">Other crews worked these seams before you. Some of what they built still works. Some of them are still down there.</p>
+    <div class="steps three">
+      <div class="step">
+        <img src="img/line.jpg" alt="Narrow-gauge rails running into a lamplit tunnel" loading="lazy">
+        <h3>Haul lines</h3>
+        <p>Old track runs out from the drill into the dark. Load a cart and push it home. Everything down there will hear it coming.</p>
+      </div>
+      <div class="step">
+        <img src="img/drop.jpg" alt="Looking up a sheer rock shaft, a knotted rope hanging down the middle" loading="lazy">
+        <h3>Drops</h3>
+        <p>Some floors just end. Tie a rope to the old bolt and climb down to chambers no tunnel reaches. Getting back up is the hard part.</p>
+      </div>
+      <div class="step">
+        <img src="img/sump.jpg" alt="Still green water filling the end of a timbered tunnel" loading="lazy">
+        <h3>Under the water</h3>
+        <p>In the flooded seams, the tunnels go on under the water. Hold your breath and follow them. Try not to lose your way.</p>
+      </div>
+    </div>
+    <p class="fine">Like a cave? Drive in a claim stake and it's kept for next time, with whatever you left in it.</p>
+  </div>
+</section>
+
+<section class="band deep" id="incidents">
   <div class="wrap crew">
     <div>
       <h2>Incident register</h2>
@@ -240,7 +269,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band deep" id="crew">
+<section class="band" id="crew">
   <div class="wrap crew">
     <div>
       <h2>Bring a crew</h2>
@@ -254,7 +283,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band" id="pictures">
+<section class="band deep" id="pictures">
   <div class="wrap">
     <div class="galbar">
       <div><h2>Pictures</h2><p class="lede">All taken in the game as it is now.</p></div>
@@ -267,6 +296,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band dl" id="download">
   <div class="wrap">
     <h2>Download</h2>
+    <p class="ver" id="ver"></p>
     <p class="lede">Free, for Windows and Linux. Get the launcher: it downloads the game, starts it, and keeps it up to date, so your whole crew stays on the same version. This is an early playtest, so expect rough edges.</p>
     <div class="dlgrid">
       <div class="card">
@@ -314,6 +344,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   document.getElementById("redacted").innerHTML = refs.map((r, i) => `<div class="red"><span>${r}</span><b style="width:${widths[i]}%" aria-label="Withheld"></b></div>`).join("");
 
   const pics = [
+    ["line.jpg", "An old haul line, still laid."],
+    ["drop.jpg", "Looking up a drop, on the rope."],
+    ["cart.jpg", "A cart waiting by the drill."],
+    ["sump.jpg", "Where the tunnel goes under."],
     ["tunnel.jpg", "A timbered tunnel and its work lamp."],
     ["lamproom.jpg", "A lamp room, still lit."],
     ["reel_door.jpg", "From the intro film."],
@@ -323,6 +357,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   const gal = document.getElementById("gal");
   gal.innerHTML = pics.map(([f, c]) => `<figure><img src="img/${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join("");
   const step = d => { const f = gal.querySelector("figure"); if (!f) return; gal.scrollBy({ left: d * (f.getBoundingClientRect().width + 16), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  fetch("https://api.github.com/repos/VeryCoolMike/deep-dive-builds/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
+    if (j && /^v[0-9.]+$/.test(j.tag_name)) document.getElementById("ver").textContent = "Latest build: " + j.tag_name + " (" + new Date(j.published_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + ")";
+  }).catch(() => {});
   document.getElementById("prev").addEventListener("click", () => step(-1));
   document.getElementById("next").addEventListener("click", () => step(1));
   gal.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } if (e.key === "ArrowRight") { e.preventDefault(); step(1); } });
